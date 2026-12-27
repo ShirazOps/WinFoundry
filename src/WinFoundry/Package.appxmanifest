@@ -11,7 +11,7 @@
   <Identity
     Name="E4700CE0-D183-4E41-8921-4FFCD3FBA295"
     Publisher="CN=AppPublisher"
-    Version="1.0.1.0" />
+    Version="1.0.2.0" />
 
   <mp:PhoneIdentity PhoneProductId="E4700CE0-D183-4E41-8921-4FFCD3FBA295" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 

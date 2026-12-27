@@ -1,0 +1,60 @@
+name: Store package
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install .NET 11 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore
+        run: dotnet restore .\src\WinFoundry\WinFoundry.csproj
+
+      - name: Build unsigned Store upload package
+        shell: pwsh
+        run: |
+          $arguments = @(
+            '.\src\WinFoundry\WinFoundry.csproj',
+            '/m',
+            '/p:Configuration=Release',
+            '/p:Platform=x64',
+            '/p:AppxBundle=Always',
+            '/p:AppxBundlePlatforms=x64|ARM64',
+            '/p:UapAppxPackageBuildMode=StoreUpload',
+            '/p:AppxPackageSigningEnabled=false',
+            '/p:GenerateAppxPackageOnBuild=true',
+            '/p:AppxPackageDir=Packages\'
+          )
+          & msbuild @arguments
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Upload Store submission package
+        uses: actions/upload-artifact@v4
+        with:
+          name: winfoundry-store-upload
+          path: src/WinFoundry/Packages/**/*.msixupload
+          if-no-files-found: error
